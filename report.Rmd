@@ -26,14 +26,15 @@ avg <- function(variable,label) sprintf('%.1f',mean(p$raw[[variable]][p$y==label
 This project asks which health indicators differ by diabetes status, how the
 records appear in two dimensions, and how well four classifiers distinguish the
 labels. The course's BRFSS 2015 subset contains **70,692 survey records and 21
-predictors**, with 35,346 records per label and no missing values. Throughout,
-**Yes = diabetes; No includes prediabetes**, following the verified file recoding.
+predictors**, with 35,346 records per label and no missing values.
+Yes denotes diabetes. The No group includes people without diabetes and people
+with prediabetes.
 
 ## 1. Health indicator distributions
 
 <div class="distribution-figure">
 
-```{r distributions, out.width='100%', fig.cap='Figure 1. All 21 predictors, compared within the two outcome groups. Each panel uses its own vertical scale.'}
+```{r distributions, out.width='100%', fig.cap='Figure 1'}
 knitr::include_graphics('figures/01_distributions.png')
 ```
 
@@ -41,25 +42,28 @@ knitr::include_graphics('figures/01_distributions.png')
 
 <div class="page-break"></div>
 
-**Patterns in Figure 1.** The Yes group has substantially higher reported
-**HighBP** (`r rate('HighBP',1)` vs `r rate('HighBP',0)`) and **HighChol**
-(`r rate('HighChol',1)` vs `r rate('HighChol',0)`). **Stroke** is also more common
-(`r rate('Stroke',1)` vs `r rate('Stroke',0)`), as is **HeartDiseaseorAttack**
-(`r rate('HeartDiseaseorAttack',1)` vs `r rate('HeartDiseaseorAttack',0)`). These
-are reported histories or indicators, rather than measured blood pressure or
-cholesterol levels.
+**Patterns in Figure 1.** The group with diabetes has higher percentages of
+high blood pressure (`r rate('HighBP',1)` vs `r rate('HighBP',0)`) and high
+cholesterol (`r rate('HighChol',1)` vs `r rate('HighChol',0)`) than the group
+without diabetes. Stroke is also more common (`r rate('Stroke',1)` vs
+`r rate('Stroke',0)`), as is coronary heart disease or heart attack
+(`r rate('HeartDiseaseorAttack',1)` vs `r rate('HeartDiseaseorAttack',0)`).
 
-**GenHlth** shifts toward worse health (median code `r med('GenHlth',1)` vs
-`r med('GenHlth',0)`; 1 = excellent, 5 = poor). The Yes group reports more
-**PhysHlth** days of poor physical health in the past 30 days (mean
-`r avg('PhysHlth',1)` vs `r avg('PhysHlth',0)`) and more **DiffWalk**
-(`r rate('DiffWalk',1)` vs `r rate('DiffWalk',0)`). It is older (median **Age**
-code 10, ages 65-69, vs code 8, ages 55-59), has lower **Income** codes
-(median 6 vs 7), and has higher **BMI** (median `r med('BMI',1)` vs
-`r med('BMI',0)`). **HvyAlcoholConsump** is lower in the Yes group
-(`r rate('HvyAlcoholConsump',1)` vs `r rate('HvyAlcoholConsump',0)`). This
-association does not establish a protective effect; confounding or behavior
-changes after diagnosis could contribute.
+The group with diabetes reports worse general health (median code
+`r med('GenHlth',1)` vs `r med('GenHlth',0)`; 1 = excellent, 5 = poor), more days
+of poor physical health in the past 30 days (mean `r avg('PhysHlth',1)` vs
+`r avg('PhysHlth',0)`), and more difficulty walking or climbing stairs
+(`r rate('DiffWalk',1)` vs `r rate('DiffWalk',0)`). This group is older (median
+age category 10, ages 65-69, vs category 8, ages 55-59), has lower household
+income categories (median 6 vs 7), and has a higher body mass index (median
+`r med('BMI',1)` vs `r med('BMI',0)`). Reported heavy alcohol consumption is
+lower in the group with diabetes (`r rate('HvyAlcoholConsump',1)` vs
+`r rate('HvyAlcoholConsump',0)`).
+
+The group without diabetes reports more physical activity and daily fruit and
+vegetable consumption, and fewer people who have smoked at least 100 cigarettes.
+Overall, healthier habits are associated with a lower proportion of diabetes
+in this dataset.
 
 ## 2. Principal component analysis
 
@@ -67,60 +71,45 @@ changes after diagnosis could contribute.
 knitr::include_graphics('figures/02_pca.png')
 ```
 
-PCA centers and standardizes the 21 numeric indicator codes, without using the
-outcome label. PC1 explains **`r percent(p$pca_explained[1],2)`** of the variance
+PCA centers and standardizes the 21 variables. PC1 explains
+**`r percent(p$pca_explained[1],2)`** of the variance
 and PC2 explains **`r percent(p$pca_explained[2],2)`**, for
-**`r percent(sum(p$pca_explained[1:2]),2)` combined**. The groups show a shift,
-especially along PC1, but overlap substantially. Thus, PCA reveals some
-label-related structure; it does not cleanly separate the classes. Most variance
-lies outside these two components. Treating ordinal codes numerically is a
-simplification for this exploratory display.
+**`r percent(sum(p$pca_explained[1:2]),2)` combined**. The groups differ along
+PC1, but they overlap. The plot shows some separation without a clear boundary
+between the two groups.
 
 <div class="page-break"></div>
 
 ## 3. t-SNE visualization
 
-```{r tsne, out.width='100%', fig.cap='Figure 3. A t-SNE embedding of the same 70,692 records and 21 indicators.'}
+```{r tsne, out.width='100%', fig.cap='Figure 3. A t-SNE visualization of the data using the 21 health indicators.'}
 knitr::include_graphics('figures/03_tsne.png')
 ```
 
-t-SNE emphasizes **local similarities among records**. Several neighborhoods
-are enriched for one label, consistent with similar health profiles sometimes
-sharing diabetes status. However, many neighborhoods contain both labels and
-the two classes do not form two clearly separated groups. This supports the
-idea of local label similarity, rather than complete class separation. Distances
-between distant islands, their sizes, and the axis values should not be read as
-clinical scales or evidence of distinct disease subtypes.
-
-The input is the same standardized 21-column matrix used for PCA. The
-embedding uses **Rtsne `r embedding$package_version`**, two dimensions,
-perplexity **30**, theta **0.5**, **1,000 iterations**, random seed **611**,
-and four threads, with no preliminary PCA. Repeated response profiles are
-retained and duplicate checking is disabled. Labels are used only to color
-the finished embedding.
+t-SNE emphasizes local similarities in the data. Overall, the two groups are
+not clearly separated. Some local neighborhoods contain more data points from
+one label, while other regions contain both labels.
 
 ### Data and evaluation design
 
-The original BRFSS is a telephone health survey. This outcome-balanced,
-cross-sectional subset lacks the original survey weights and cannot estimate
-population diabetes prevalence or establish causal effects. Age, Education,
-Income, and GenHlth are category codes; BMI is a reported body-mass indicator,
-and the unhealthy-day variables cover the preceding 30 days.
+The data come from the 2015 Behavioral Risk Factor Surveillance System, a
+cross-sectional telephone health survey. Age, education level, household income,
+and general health are represented by category codes. The poor-health-day
+variables refer to the preceding 30 days.
 
 For prediction, an approximately 80/20 split gives **`r number(length(p$train_rows))`
-training records** and **`r number(length(p$test_rows))` internal test records**
-(seed 611). Identical 21-predictor profiles stay in the same partition and in
-the same training fold, reducing leakage from repeated profiles. Five shared
-training folds (seed 612) select tuning parameters by ROC AUC. All classifiers
-use the original 21 predictors; neither PCA nor t-SNE coordinates are model
-inputs. Age, Education, Income, and GenHlth are categorical factors in these
-models, producing 45 encoded columns for logistic regression and LASSO.
+training observations** and **`r number(length(p$test_rows))` test observations**.
+Five-fold cross-validation selects model parameters by area under the receiver
+operating characteristic curve (ROC AUC). Each classifier uses the 21 variables.
+Age, education level, household income, and general health are treated as
+categorical variables, giving 45 predictor columns for logistic regression
+and LASSO.
 
 <div class="page-break"></div>
 
 ## 4. Comparing four classifiers
 
-The models predict the probability of the Yes label. Logistic regression is
+The models predict the probability of the diabetes label. Logistic regression is
 the baseline; LASSO adds an L1 penalty, the decision tree allows threshold
 rules, and the random forest averages many trees. Tuning uses training folds
 only, followed by a final fit on all training records.
@@ -130,7 +119,7 @@ only, followed by a final fit on all training records.
 | Logistic regression | Unpenalized binomial GLM; all 45 encoded predictor columns. |
 | LASSO logistic | Alpha = 1; standardized predictors; up to 80 penalties; select the highest CV AUC (`lambda.min` = `r format(m$fits$lasso$lambda.min,scientific=TRUE,digits=3)`). |
 | Decision tree | Compare cp = 0.0001, 0.0005, 0.001, 0.002, 0.005, 0.01; select **`r sprintf('%.4f',m$config$tree_cp)`**. Fix minsplit = 40, minbucket = 15, maxdepth = 15. |
-| Random forest | Compare mtry = 3 or 7 and min.node.size = 10 or 40, using 250 trees per CV fit. Select **mtry = `r m$config$rf_mtry`, min.node.size = `r m$config$rf_leaf`**; final forest: **500 trees**, seed 613. |
+| Random forest | Compare mtry = 3 or 7 and min.node.size = 10 or 40, using 250 trees per CV fit. Select **mtry = `r m$config$rf_mtry`, min.node.size = `r m$config$rf_leaf`**; final forest: **500 trees**. |
 
 ```{r classifiers, out.width='100%', fig.cap='Figure 4. ROC curves and AUC estimates on the same internal test records; accuracy uses a probability threshold of 0.5.'}
 knitr::include_graphics('figures/04_model_comparison.png')
@@ -145,14 +134,15 @@ regression is only `r sprintf('%.4f',m$metrics$auc[4]-m$metrics$auc[1])`.
 LASSO retains 44 of 45 encoded columns and all 21 original variables, providing
 little variable reduction here.
 
-Horizontal intervals in Figure 4 are 95% intervals from 300 bootstrap
-resamples of test-profile groups, with fitted models held fixed. They do not
-cover uncertainty from repeating the entire training procedure. No formal
-paired comparison was performed. The split was inspected during exploration,
-so these results are an **exploratory internal comparison**, without external
-validation; the fitted probabilities are not calibrated population risk.
+Figure 4 shows 95% AUC intervals based on 300 bootstrap resamples. The intervals
+for logistic regression, LASSO, and random forest overlap, with small differences
+in their AUC estimates. The decision tree has a lower AUC interval.
 
-**Conclusion.** Health history, physical health, age, income, and BMI show
+Elapsed times for cross-validation, final fitting, and prediction in this Docker
+run were `r paste(sprintf('%s: %.1f seconds',m$runtime$model,m$runtime$elapsed_seconds),collapse='; ')`.
+
+**Conclusion.** Blood pressure, cholesterol, physical health, age, household
+income, and body mass index show
 noticeable differences between labels. The two visualizations reveal partial
 structure with substantial mixing. Random forest performs best in this run,
 but its small gain leaves ordinary logistic regression a competitive baseline.

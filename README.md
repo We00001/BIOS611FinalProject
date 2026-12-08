@@ -69,6 +69,14 @@ six candidates, and forest mtry/node size from four candidates. RF CV fits use
 accuracy, sensitivity, and specificity use a fixed threshold of 0.5. AUC
 intervals use 300 test-profile bootstrap resamples, holding fitted models fixed.
 The report and derived_data/model_summary.json contain parameters and results.
+Per-model elapsed times for training CV, the final fit, and prediction are
+measured with proc.time() and saved in derived_data/model_runtime.csv.
+They exclude the shared bootstrap calculation and plotting, and depend on the
+computer and Docker resources. The report shows times from the measured run.
+
+Figure 1 uses complete survey variable names. A value of 1 in Sex is displayed
+as male sex; Smoker means at least 100 cigarettes over a lifetime. The No group
+includes people with prediabetes, as verified in source_data/README.md.
 
 The existing split was inspected during exploration. This comparison is
 internal and exploratory, without external or prospective validation. The

@@ -31,4 +31,4 @@ check: all
 	Rscript --vanilla scripts/05_check.R
 
 clean:
-	rm -f derived_data/prepared.rds derived_data/models.rds derived_data/tsne.rds derived_data/model_comparison.csv derived_data/model_summary.json $(FIGURES) report.html
+	rm -f derived_data/prepared.rds derived_data/models.rds derived_data/tsne.rds derived_data/model_comparison.csv derived_data/model_runtime.csv derived_data/model_summary.json $(FIGURES) report.html

@@ -10,7 +10,9 @@ stopifnot(nrow(p$raw)==70692L,ncol(p$raw)==22L,!anyNA(p$raw),
           identical(dim(m$predictions),c(length(p$test_rows),4L)),
           all(is.finite(m$predictions)),all(m$predictions>=0 & m$predictions<=1),
           identical(dim(t$scores),c(70692L,2L)),all(is.finite(t$scores)),
-          all(p$pca_explained>0),abs(sum(p$pca_explained)-1)<1e-12)
+          all(p$pca_explained>0),abs(sum(p$pca_explained)-1)<1e-12,
+          identical(m$runtime$model,m$metrics$model),
+          all(is.finite(m$runtime$elapsed_seconds)),all(m$runtime$elapsed_seconds>0))
 observed <- p$y[p$test_rows]
 for (j in 1:4) {
   predicted <- m$predictions[,j]

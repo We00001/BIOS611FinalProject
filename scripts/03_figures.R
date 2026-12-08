@@ -26,10 +26,32 @@ if (mode=='distributions') {
   bars$variable <- factor(bars$variable,levels=p$predictors)
   boxes$variable <- factor(boxes$variable,levels=p$predictors)
   panel_limits$variable <- factor(panel_limits$variable,levels=p$predictors)
-  panel_names <- setNames(p$predictors,p$predictors)
-  panel_names[binary] <- paste0(binary,'\n(% coded 1)')
+  panel_names <- c(
+    HighBP='High blood pressure',
+    HighChol='High cholesterol',
+    CholCheck='Blood cholesterol checked\nin past five years',
+    BMI='Body mass index',
+    Smoker='Smoked at least\n100 cigarettes',
+    Stroke='Stroke',
+    HeartDiseaseorAttack='Coronary heart disease\nor heart attack',
+    PhysActivity='Physical activity in\npast 30 days',
+    Fruits='Fruit consumption\nat least daily',
+    Veggies='Vegetable consumption\nat least daily',
+    HvyAlcoholConsump='Heavy alcohol consumption',
+    AnyHealthcare='Health care coverage',
+    NoDocbcCost='Unable to see a doctor\ndue to cost',
+    GenHlth='General health',
+    MentHlth='Days of poor\nmental health',
+    PhysHlth='Days of poor\nphysical health',
+    DiffWalk='Difficulty walking or\nclimbing stairs',
+    Sex='Male sex',
+    Age='Age',
+    Education='Education level',
+    Income='Household income')
+  stopifnot(setequal(names(panel_names),p$predictors))
+  panel_names[binary] <- paste0(panel_names[binary],'\n(%)')
   ordinal <- c('Age','Education','Income','GenHlth')
-  panel_names[ordinal] <- paste0(ordinal,'\n(category code)')
+  panel_names[ordinal] <- paste0(panel_names[ordinal],'\n(category code)')
   plot <- ggplot() +
     geom_blank(data=panel_limits,aes(diabetes,value)) +
     geom_col(data=bars,aes(diabetes,value,fill=diabetes),width=0.62) +
@@ -42,8 +64,8 @@ if (mode=='distributions') {
     scale_y_continuous(breaks=function(limits) unique(round(pretty(limits,n=4))),
                        expand=expansion(mult=c(0.04,0.15))) +
     labs(title='Health Indicators by Diabetes Status',
-         subtitle='Bars: percentage coded 1. Boxplots: raw values or category codes.',
-         x='Diabetes',y=NULL,caption='No includes prediabetes.') +
+         subtitle='Bars: percentage reporting each indicator. Boxplots: values or category codes.',
+         x='Diabetes',y=NULL,caption='The No group includes people with prediabetes.') +
     plot_theme + theme(legend.position='none',strip.text=element_text(size=10.5),
                        plot.subtitle=element_text(size=10),
                        axis.text.x=element_text(size=10),panel.spacing=grid::unit(1.05,'lines'))
@@ -57,7 +79,7 @@ if (mode %in% c('pca','tsne')) {
     x_label <- 'PC1'
     y_label <- 'PC2'
     filename <- 'figures/02_pca.png'
-    note <- 'No includes prediabetes.'
+    note <- 'The No group includes people with prediabetes.'
   } else {
     embedding <- readRDS('derived_data/tsne.rds')
     scores <- embedding$scores
@@ -65,7 +87,7 @@ if (mode %in% c('pca','tsne')) {
     x_label <- 't-SNE 1'
     y_label <- 't-SNE 2'
     filename <- 'figures/03_tsne.png'
-    note <- 'No includes prediabetes.'
+    note <- 'The No group includes people with prediabetes.'
   }
   set.seed(615)
   points <- data.frame(component_1=scores[,1],component_2=scores[,2],diabetes=status)
