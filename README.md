@@ -14,12 +14,29 @@ not download data when it runs.
 
 ## Build and read the report
 
-Run from this directory in PowerShell:
+Docker must be installed and running. Clone and run the project using PowerShell:
 
 ```powershell
+git clone https://github.com/We00001/BIOS611FinalProject.git
+cd BIOS611FinalProject
+
 docker build -t bios611-diabetes-final .
-docker run --rm --mount "type=bind,source=$($PWD.Path),target=/project" bios611-diabetes-final make check-env check
+docker run --rm --mount "type=bind,source=$($PWD.Path),target=/project" bios611-diabetes-final make all
 ```
+
+Or, using Bash on Linux/macOS:
+
+```bash
+git clone https://github.com/We00001/BIOS611FinalProject.git
+cd BIOS611FinalProject
+
+docker build -t bios611-diabetes-final .
+docker run --rm --mount "type=bind,source=$(pwd),target=/project" bios611-diabetes-final make all
+```
+
+The report will be generated as `report.html` in the project directory. If you
+have already cloned the repository, enter its directory and run the Docker
+commands above.
 
 Open report.html in a browser. It is self-contained and can be printed to PDF
 (A4, background graphics enabled). The delivered PDF is an export of this same
@@ -30,8 +47,6 @@ remains inside the container. A mounted run writes outputs into this directory.
 |:--|:--|
 | make all or make report | Build report.html and required intermediate artifacts. |
 | make figures | Build the four PNG figures. |
-| make check-env | Check R packages and Pandoc. |
-| make check | Build the report; check grouped splits/folds, predictions, AUC, accuracy, embeddings, and outputs. |
 | make clean | Remove named generated artifacts; preserve raw data and code. |
 
 A clean run fits models and computes the full t-SNE, taking several minutes.
@@ -93,7 +108,6 @@ the ROC examples in 13-regression-and-classification/notes.Rmd.
 - scripts/02_models.R: training CV, four final fits, and test metrics.
 - scripts/03_figures.R: four figures in the course's plot style.
 - scripts/04_tsne.R: full-data t-SNE embedding.
-- scripts/05_check.R: numerical and output verification.
 - report.Rmd and report.css: report text and screen/print layout.
 - derived_data/: generated RDS files, metrics CSV, and tuning summary JSON.
 - figures/01_distributions.png: 14 bar panels and seven boxplot panels.
