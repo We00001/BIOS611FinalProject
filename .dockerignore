@@ -1,0 +1,8 @@
+derived_data
+figures
+.git
+*.log
+report.html
+report.pdf
+.Rhistory
+.RData

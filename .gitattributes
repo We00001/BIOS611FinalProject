@@ -1,0 +1,10 @@
+* text=auto
+*.R text eol=lf
+*.Rmd text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.csv -text
+*.png binary
+*.rds binary

@@ -1,0 +1,10 @@
+derived_data/*
+!derived_data/.gitkeep
+figures/*
+!figures/.gitkeep
+report.html
+report.pdf
+.Rhistory
+.RData
+.Rproj.user/
+*.log
