@@ -23,12 +23,9 @@ med <- function(variable,label) median(p$raw[[variable]][p$y==label])
 avg <- function(variable,label) sprintf('%.1f',mean(p$raw[[variable]][p$y==label]))
 ```
 
-This project asks which health indicators differ by diabetes status, how the
-records appear in two dimensions, and how well four classifiers distinguish the
-labels. The course's BRFSS 2015 subset contains **70,692 survey records and 21
-predictors**, with 35,346 records per label and no missing values.
-Yes denotes diabetes. The No group includes people without diabetes and people
-with prediabetes.
+This project will analyze the dataset, BRFSS 2015, to explore the factors associated with diabetes. The data contains 70,692 survey records and 21
+predictors, with 35,346 records per label and no missing values.(Yes denotes diabetes. The No group includes people without diabetes and people
+with prediabetes.)
 
 ## 1. Health indicator distributions
 
@@ -42,7 +39,7 @@ knitr::include_graphics('figures/01_distributions.png')
 
 <div class="page-break"></div>
 
-**Patterns in Figure 1.** The group with diabetes has higher percentages of
+The group with diabetes has higher percentages of
 high blood pressure (`r rate('HighBP',1)` vs `r rate('HighBP',0)`) and high
 cholesterol (`r rate('HighChol',1)` vs `r rate('HighChol',0)`) than the group
 without diabetes. Stroke is also more common (`r rate('Stroke',1)` vs
@@ -61,20 +58,19 @@ lower in the group with diabetes (`r rate('HvyAlcoholConsump',1)` vs
 `r rate('HvyAlcoholConsump',0)`).
 
 The group without diabetes reports more physical activity and daily fruit and
-vegetable consumption, and fewer people who have smoked at least 100 cigarettes.
-Overall, healthier habits are associated with a lower proportion of diabetes
+vegetable consumption, and fewer people who have smoked. Overall, healthier habits are associated with a lower proportion of diabetes
 in this dataset.
 
 ## 2. Principal component analysis
 
-```{r pca, out.width='100%', fig.cap='Figure 2. PC1 versus PC2 for all records, colored by diabetes status.'}
+```{r pca, out.width='100%', fig.cap='Figure 2'}
 knitr::include_graphics('figures/02_pca.png')
 ```
 
 PCA centers and standardizes the 21 variables. PC1 explains
-**`r percent(p$pca_explained[1],2)`** of the variance
-and PC2 explains **`r percent(p$pca_explained[2],2)`**, for
-**`r percent(sum(p$pca_explained[1:2]),2)` combined**. The groups differ along
+`r percent(p$pca_explained[1],2)` of the variance
+and PC2 explains `r percent(p$pca_explained[2],2)`, for
+`r percent(sum(p$pca_explained[1:2]),2)` combined. The groups differ along
 PC1, but they overlap. The plot shows some separation without a clear boundary
 between the two groups.
 
@@ -82,7 +78,7 @@ between the two groups.
 
 ## 3. t-SNE visualization
 
-```{r tsne, out.width='100%', fig.cap='Figure 3. A t-SNE visualization of the data using the 21 health indicators.'}
+```{r tsne, out.width='100%', fig.cap='Figure 3'}
 knitr::include_graphics('figures/03_tsne.png')
 ```
 
@@ -92,13 +88,13 @@ one label, while other regions contain both labels.
 
 ### Data and evaluation design
 
-The data come from the 2015 Behavioral Risk Factor Surveillance System, a
+The data come from the 2015 BRFSS, a
 cross-sectional telephone health survey. Age, education level, household income,
 and general health are represented by category codes. The poor-health-day
 variables refer to the preceding 30 days.
 
-For prediction, an approximately 80/20 split gives **`r number(length(p$train_rows))`
-training observations** and **`r number(length(p$test_rows))` test observations**.
+For prediction, an 80/20 split gives `r number(length(p$train_rows))`
+training observations and `r number(length(p$test_rows))` test observations.
 Five-fold cross-validation selects model parameters by area under the receiver
 operating characteristic curve (ROC AUC). Each classifier uses the 21 variables.
 Age, education level, household income, and general health are treated as
@@ -118,15 +114,15 @@ only, followed by a final fit on all training records.
 |:--|:--|
 | Logistic regression | Unpenalized binomial GLM; all 45 encoded predictor columns. |
 | LASSO logistic | Alpha = 1; standardized predictors; up to 80 penalties; select the highest CV AUC (`lambda.min` = `r format(m$fits$lasso$lambda.min,scientific=TRUE,digits=3)`). |
-| Decision tree | Compare cp = 0.0001, 0.0005, 0.001, 0.002, 0.005, 0.01; select **`r sprintf('%.4f',m$config$tree_cp)`**. Fix minsplit = 40, minbucket = 15, maxdepth = 15. |
-| Random forest | Compare mtry = 3 or 7 and min.node.size = 10 or 40, using 250 trees per CV fit. Select **mtry = `r m$config$rf_mtry`, min.node.size = `r m$config$rf_leaf`**; final forest: **500 trees**. |
+| Decision tree | Compare cp = 0.0001, 0.0005, 0.001, 0.002, 0.005, 0.01; select `r sprintf('%.4f',m$config$tree_cp)`. Fix minsplit = 40, minbucket = 15, maxdepth = 15. |
+| Random forest | Compare mtry = 3 or 7 and min.node.size = 10 or 40, using 250 trees per CV fit. Select mtry = `r m$config$rf_mtry`, min.node.size = `r m$config$rf_leaf`; final forest: 500 trees. |
 
-```{r classifiers, out.width='100%', fig.cap='Figure 4. ROC curves and AUC estimates on the same internal test records; accuracy uses a probability threshold of 0.5.'}
+```{r classifiers, out.width='100%', fig.cap='Figure 4'}
 knitr::include_graphics('figures/04_model_comparison.png')
 ```
 
-**Random forest has the highest test AUC (`r sprintf('%.4f',m$metrics$auc[4])`)
-and accuracy (`r percent(m$metrics$accuracy[4])`).** Logistic regression and
+Random forest has the highest test AUC (`r sprintf('%.4f',m$metrics$auc[4])`)
+and accuracy (`r percent(m$metrics$accuracy[4])`). Logistic regression and
 LASSO are nearly identical (AUC about 0.8212; accuracy 74.4%), while the single
 tree is weaker (AUC `r sprintf('%.4f',m$metrics$auc[3])`; accuracy
 `r percent(m$metrics$accuracy[3])`). The forest's AUC advantage over logistic
@@ -134,32 +130,17 @@ regression is only `r sprintf('%.4f',m$metrics$auc[4]-m$metrics$auc[1])`.
 LASSO retains 44 of 45 encoded columns and all 21 original variables, providing
 little variable reduction here.
 
-Figure 4 shows 95% AUC intervals based on 300 bootstrap resamples. The intervals
-for logistic regression, LASSO, and random forest overlap, with small differences
-in their AUC estimates. The decision tree has a lower AUC interval.
-
 Elapsed times for cross-validation, final fitting, and prediction in this Docker
 run were `r paste(sprintf('%s: %.1f seconds',m$runtime$model,m$runtime$elapsed_seconds),collapse='; ')`.
 
-**Conclusion.** Blood pressure, cholesterol, physical health, age, household
+## 5. Conclusion
+The analysis is conducted on 2015 BRFSS to explore the risk factors of diabetes.
+Blood pressure, cholesterol, physical health, age, household
 income, and body mass index show
 noticeable differences between labels. The two visualizations reveal partial
 structure with substantial mixing. Random forest performs best in this run,
 but its small gain leaves ordinary logistic regression a competitive baseline.
 
 <div class="report-end">
-
-**Reproduce:** `docker build -t bios611-diabetes-final .`, then run the image
-with this repository mounted at `/project` and execute `make check`. The
-Makefile builds intermediate data, four figures, and this self-contained HTML
-report. See README for the complete PowerShell command; PDF is exported from
-the same HTML. Analysis packages: glmnet `r m$package_versions[['glmnet']]`,
-rpart `r m$package_versions[['rpart']]`, ranger `r m$package_versions[['ranger']]`.
-
-**Sources:** [CDC BRFSS 2015](https://www.cdc.gov/brfss/annual_data/annual_2015.html)
-and [codebook](https://www.cdc.gov/brfss/annual_data/2015/pdf/codebook15_llcp.pdf);
-[published subset](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset).
-File-level outcome verification is documented in `source_data/README.md`.
-Plots follow the course's ggplot2 `theme_minimal()` examples.
 
 </div>
